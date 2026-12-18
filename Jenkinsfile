@@ -2,14 +2,21 @@ pipeline {
     agent any
 
     triggers {
-        // Checks Git every 5 minutes for changes (fallback if webhooks aren't set up)
+        // Fastest native Jenkins cron schedule (1 minute). 
+        // Combine with a 10-second notifyCommit loop or webhook for faster triggers.
         pollSCM('* * * * *')
+    }
+
+    environment {
+        IMAGE_NAME = "express-app"
+        CONTAINER_NAME = "express-app-container"
+        HOST_PORT = "3000"
+        CONTAINER_PORT = "3000"
     }
 
     stages {
         stage('Checkout') {
             steps {
-                // Automatically pulls the source code from the configured repository
                 checkout scm
             }
         }
@@ -17,8 +24,19 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 script {
-                    // Builds the Docker image using your Dockerfile
-                    sh 'docker build -t express-app:${BUILD_NUMBER} .'
+                    sh "docker build -t ${IMAGE_NAME}:${BUILD_NUMBER} ."
+                }
+            }
+        }
+
+        stage('Run Container') {
+            steps {
+                script {
+                    // Stop and remove the previous container if it exists so port 3000 is free
+                    sh "docker rm -f ${CONTAINER_NAME} || true"
+                    
+                    // Run the newly built image in the background
+                    sh "docker run -d --name ${CONTAINER_NAME} -p ${HOST_PORT}:${CONTAINER_PORT} ${IMAGE_NAME}:${BUILD_NUMBER}"
                 }
             }
         }
@@ -26,17 +44,10 @@ pipeline {
 
     post {
         success {
-            echo 'Source code pulled and Docker image built successfully!'
+            echo "Deployment complete! App is live at http://localhost:${HOST_PORT}"
         }
         failure {
-            echo 'Pipeline failed. Check the console output.'
+            echo "Pipeline failed. Check the console output."
         }
     }
 }
-
-
-
-
-
-
-
