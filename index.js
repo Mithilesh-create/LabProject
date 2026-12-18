@@ -7,7 +7,7 @@ app.use(express.json());
 
 // Basic GET route
 app.get('/', (req, res) => {
-  res.send('Hello World!');
+  res.send('Hello World!,updated it and built it');
 });
 
 // Start the server
