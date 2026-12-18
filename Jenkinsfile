@@ -3,7 +3,7 @@ pipeline {
 
     triggers {
         // Checks Git every 5 minutes for changes (fallback if webhooks aren't set up)
-        pollSCM('H/5 * * * * *')
+        pollSCM('* * * * *')
     }
 
     stages {
